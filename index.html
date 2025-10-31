@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 The Pandas Cipher - Hackathon Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .score-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-display .score-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .score-display .score-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .intro {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .intro ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .intro li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .intro li:before {
+            content: "🔹";
+            position: absolute;
+            left: 0;
+        }
+
+        .progress-bar-container {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .questions {
+            margin: 30px 0;
+        }
+
+        .question-block {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .question-block.correct {
+            border-left: 4px solid #28a745;
+            background: #d4edda;
+        }
+
+        .question-block.incorrect {
+            border-left: 4px solid #dc3545;
+            background: #f8d7da;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .difficulty-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .difficulty-easy { background: #d4edda; color: #155724; }
+        .difficulty-medium { background: #fff3cd; color: #856404; }
+        .difficulty-hard { background: #f8d7da; color: #721c24; }
+        .difficulty-expert { background: #d1ecf1; color: #0c5460; }
+
+        .question-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+            margin: 15px 0;
+        }
+
+        .answer-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .answer-input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 1.1em;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            max-width: 150px;
+        }
+
+        .validate-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .validate-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .validate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result-message {
+            margin-top: 10px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .result-message.show {
+            display: block;
+        }
+
+        .result-message.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-message.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .points-earned {
+            font-size: 1.2em;
+            color: #28a745;
+        }
+
+        .final-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 40px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .final-section.unlocked {
+            display: block;
+        }
+
+        .final-section h2 {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .final-message {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .download-link {
+            background: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .download-link:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="score-display">
+          <div class="score-number" id="totalScore">0</div>
+          <div class="score-label">/ 185 puntos</div>
+        </div>
+        <h1>🔥 THE PANDAS CIPHER 🔥</h1>
+        <p class="subtitle">Hackathon de Análisis de Datos - Sistema de Puntos
+          por Dificultad</p>
+      </div>
+
+      <div class="content">
+        <div class="intro">
+          <h2>📊 Instrucciones del Desafío</h2>
+          <ul>
+            <li>Descarga el dataset <strong>ventas_dataset.csv</strong></li>
+            <li>Resuelve las <strong>15 preguntas</strong> de diferentes
+              dificultades</li>
+            <li>Cada pregunta tiene <strong>puntos según su
+                dificultad</strong></li>
+            <li>Valida cada respuesta individualmente para ganar puntos</li>
+            <li>Acumula <strong>185 puntos</strong> para desbloquear el mensaje
+              final</li>
+          </ul>
+          <div style="text-align: center; margin-top: 20px;">
+            <a href="ventas_dataset.csv" class="download-link" download>📥
+              DESCARGAR DATASET</a>
+          </div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-card">
+            <div class="stat-value" id="correctCount">0</div>
+            <div class="stat-label">Correctas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="incorrectCount">0</div>
+            <div class="stat-label">Intentos Fallidos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="remainingCount">15</div>
+            <div class="stat-label">Pendientes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="percentComplete">0%</div>
+            <div class="stat-label">Completado</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+
+        <div class="questions">
+          <h2 style="color: #764ba2; margin-bottom: 20px; font-size: 1.8em;">🧩
+            Las 15 Preguntas</h2>
+
+          <!-- Pregunta 1 - Fácil -->
+          <div class="question-block" data-question="1" data-answer="B"
+            data-points="5">
+            <div class="question-header">
+              <span class="question-number">Pregunta 1</span>
+              <span class="difficulty-badge difficulty-easy">⭐ FÁCIL - 5
+                pts</span>
+            </div>
+            <div class="question-text">
+              Encuentra el tercer producto más vendido por cantidad total. ¿Cuál
+              es la tercera letra de su nombre?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="1">
+              <button class="validate-btn"
+                onclick="validateAnswer(1)">Validar</button>
+            </div>
+            <div class="result-message" id="result-1"></div>
+          </div>
+
+          <!-- Pregunta 2 - Fácil -->
+          <div class="question-block" data-question="2" data-answer="2"
+            data-points="5">
+            <div class="question-header">
+              <span class="question-number">Pregunta 2</span>
+              <span class="difficulty-badge difficulty-easy">⭐ FÁCIL - 5
+                pts</span>
+            </div>
+            <div class="question-text">
+              Calcula el promedio de venta por transacción (precio_unitario ×
+              cantidad) en el país con menor número de transacciones. Redondea a
+              entero. ¿Cuál es el último dígito?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="2">
+              <button class="validate-btn"
+                onclick="validateAnswer(2)">Validar</button>
+            </div>
+            <div class="result-message" id="result-2"></div>
+          </div>
+
+          <!-- Pregunta 3 - Media -->
+          <div class="question-block" data-question="3" data-answer="S"
+            data-points="10">
+            <div class="question-header">
+              <span class="question-number">Pregunta 3</span>
+              <span class="difficulty-badge difficulty-medium">⭐⭐ MEDIA - 10
+                pts</span>
+            </div>
+            <div class="question-text">
+              Identifica el vendedor que tiene el mayor coeficiente de variación
+              (desviación estándar / media) en sus ventas totales por
+              transacción. ¿Cuál es la primera letra de su apellido?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="3">
+              <button class="validate-btn"
+                onclick="validateAnswer(3)">Validar</button>
+            </div>
+            <div class="result-message" id="result-3"></div>
+          </div>
+
+          <!-- Pregunta 4 - Media -->
+          <div class="question-block" data-question="4" data-answer="2"
+            data-points="10">
+            <div class="question-header">
+              <span class="question-number">Pregunta 4</span>
+              <span class="difficulty-badge difficulty-medium">⭐⭐ MEDIA - 10
+                pts</span>
+            </div>
+            <div class="question-text">
+              En el mes donde el total de descuentos aplicados (suma de
+              descuentos × precio_unitario × cantidad) fue máximo, ¿cuántas
+              transacciones hubo? Toma solo el dígito de las unidades.
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="4">
+              <button class="validate-btn"
+                onclick="validateAnswer(4)">Validar</button>
+            </div>
+            <div class="result-message" id="result-4"></div>
+          </div>
+
+          <!-- Pregunta 5 - Difícil -->
+          <div class="question-block" data-question="5" data-answer="O"
+            data-points="15">
+            <div class="question-header">
+              <span class="question-number">Pregunta 5</span>
+              <span class="difficulty-badge difficulty-hard">⭐⭐⭐ DIFÍCIL - 15
+                pts</span>
+            </div>
+            <div class="question-text">
+              Filtra productos cuyo nombre contenga exactamente 2 palabras. De
+              estos, el más caro (precio_unitario) tiene una letra que se repite
+              3 veces. ¿Cuál es esa letra?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="5">
+              <button class="validate-btn"
+                onclick="validateAnswer(5)">Validar</button>
+            </div>
+            <div class="result-message" id="result-5"></div>
+          </div>
+
+          <!-- Pregunta 6 - Difícil -->
+          <div class="question-block" data-question="6" data-answer="O"
+            data-points="15">
+            <div class="question-header">
+              <span class="question-number">Pregunta 6</span>
+              <span class="difficulty-badge difficulty-hard">⭐⭐⭐ DIFÍCIL - 15
+                pts</span>
+            </div>
+            <div class="question-text">
+              Agrupa por ciudad y categoría. La combinación con la segunda mayor
+              desviación estándar en precios unitarios. ¿Cuál es la segunda
+              letra del nombre de la ciudad?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="6">
+              <button class="validate-btn"
+                onclick="validateAnswer(6)">Validar</button>
+            </div>
+            <div class="result-message" id="result-6"></div>
+          </div>
+
+          <!-- Pregunta 7 - Media -->
+          <div class="question-block" data-question="7" data-answer="3"
+            data-points="10">
+            <div class="question-header">
+              <span class="question-number">Pregunta 7</span>
+              <span class="difficulty-badge difficulty-medium">⭐⭐ MEDIA - 10
+                pts</span>
+            </div>
+            <div class="question-text">
+              Encuentra la correlación entre 'cantidad' y 'precio_unitario'.
+              Multiplica por 100 y redondea. ¿Cuál es la suma de los dígitos del
+              valor absoluto del resultado? Si es mayor a 9, suma sus dígitos
+              hasta obtener un solo dígito.
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="7">
+              <button class="validate-btn"
+                onclick="validateAnswer(7)">Validar</button>
+            </div>
+            <div class="result-message" id="result-7"></div>
+          </div>
+
+          <!-- Pregunta 8 - Experto -->
+          <div class="question-block" data-question="8" data-answer="N"
+            data-points="20">
+            <div class="question-header">
+              <span class="question-number">Pregunta 8</span>
+              <span class="difficulty-badge difficulty-expert">⭐⭐⭐⭐ EXPERTO - 20
+                pts</span>
+            </div>
+            <div class="question-text">
+              Identifica transacciones donde el descuento superó el 30%. De
+              estas, el método de pago más común. Toma su cuarta letra.
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="8">
+              <button class="validate-btn"
+                onclick="validateAnswer(8)">Validar</button>
+            </div>
+            <div class="result-message" id="result-8"></div>
+          </div>
+
+          <!-- Pregunta 9 - Media -->
+          <div class="question-block" data-question="9" data-answer="8"
+            data-points="10">
+            <div class="question-header">
+              <span class="question-number">Pregunta 9</span>
+              <span class="difficulty-badge difficulty-medium">⭐⭐ MEDIA - 10
+                pts</span>
+            </div>
+            <div class="question-text">
+              Calcula el percentil 73 de los precios totales (precio_unitario ×
+              cantidad). Redondea. ¿Cuál es el número de centenas de este valor?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="9">
+              <button class="validate-btn"
+                onclick="validateAnswer(9)">Validar</button>
+            </div>
+            <div class="result-message" id="result-9"></div>
+          </div>
+
+          <!-- Pregunta 10 - Difícil -->
+          <div class="question-block" data-question="10" data-answer="1"
+            data-points="15">
+            <div class="question-header">
+              <span class="question-number">Pregunta 10</span>
+              <span class="difficulty-badge difficulty-hard">⭐⭐⭐ DIFÍCIL - 15
+                pts</span>
+            </div>
+            <div class="question-text">
+              Encuentra el día del año (1-366) con menor número de ventas. Si
+              hay empate, toma el primero. Divide entre 52 y redondea hacia
+              arriba. ¿Cuál es este número?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="10">
+              <button class="validate-btn"
+                onclick="validateAnswer(10)">Validar</button>
+            </div>
+            <div class="result-message" id="result-10"></div>
+          </div>
+
+          <!-- Pregunta 11 - Experto -->
+          <div class="question-block" data-question="11" data-answer="R"
+            data-points="20">
+            <div class="question-header">
+              <span class="question-number">Pregunta 11</span>
+              <span class="difficulty-badge difficulty-expert">⭐⭐⭐⭐ EXPERTO - 20
+                pts</span>
+            </div>
+            <div class="question-text">
+              En el país con exactamente 4 ciudades diferentes en el dataset,
+              ¿cuál es el producto más vendido (por cantidad total)? Toma la
+              penúltima letra de su nombre.
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="11">
+              <button class="validate-btn"
+                onclick="validateAnswer(11)">Validar</button>
+            </div>
+            <div class="result-message" id="result-11"></div>
+          </div>
+
+          <!-- Pregunta 12 - Difícil -->
+          <div class="question-block" data-question="12" data-answer="A"
+            data-points="15">
+            <div class="question-header">
+              <span class="question-number">Pregunta 12</span>
+              <span class="difficulty-badge difficulty-hard">⭐⭐⭐ DIFÍCIL - 15
+                pts</span>
+            </div>
+            <div class="question-text">
+              Crea una columna de 'ganancia' = precio_unitario × cantidad × (1 -
+              descuento). El vendedor con mediana de ganancia más alta. ¿Cuál es
+              la vocal de su nombre (no apellido) que aparece primero
+              alfabéticamente?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="12">
+              <button class="validate-btn"
+                onclick="validateAnswer(12)">Validar</button>
+            </div>
+            <div class="result-message" id="result-12"></div>
+          </div>
+
+          <!-- Pregunta 13 - Experto -->
+          <div class="question-block" data-question="13" data-answer="R"
+            data-points="20">
+            <div class="question-header">
+              <span class="question-number">Pregunta 13</span>
+              <span class="difficulty-badge difficulty-expert">⭐⭐⭐⭐ EXPERTO - 20
+                pts</span>
+            </div>
+            <div class="question-text">
+              Filtra ventas de los días martes y jueves únicamente. ¿Qué
+              categoría tiene el ratio más alto de (ventas_martes /
+              ventas_jueves) en términos de cantidad vendida? Toma la primera
+              letra.
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="13">
+              <button class="validate-btn"
+                onclick="validateAnswer(13)">Validar</button>
+            </div>
+            <div class="result-message" id="result-13"></div>
+          </div>
+
+          <!-- Pregunta 14 - Fácil -->
+          <div class="question-block" data-question="14" data-answer="7"
+            data-points="5">
+            <div class="question-header">
+              <span class="question-number">Pregunta 14</span>
+              <span class="difficulty-badge difficulty-easy">⭐ FÁCIL - 5
+                pts</span>
+            </div>
+            <div class="question-text">
+              Encuentra productos vendidos en exactamente 3 países diferentes.
+              El segundo más caro (por precio_unitario) de estos productos.
+              ¿Cuál es su última letra?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="14">
+              <button class="validate-btn"
+                onclick="validateAnswer(14)">Validar</button>
+            </div>
+            <div class="result-message" id="result-14"></div>
+          </div>
+
+          <!-- Pregunta 15 - Media -->
+          <div class="question-block" data-question="15" data-answer="3"
+            data-points="10">
+            <div class="question-header">
+              <span class="question-number">Pregunta 15</span>
+              <span class="difficulty-badge difficulty-medium">⭐⭐ MEDIA - 10
+                pts</span>
+            </div>
+            <div class="question-text">
+              Calcula el IQR (rango intercuartílico Q3 - Q1) de las cantidades
+              vendidas. Multiplica por 10 y toma la parte entera. ¿Cuál es el
+              dígito de las decenas?
+            </div>
+            <div class="answer-input-group">
+              <input type="text" class="answer-input" maxlength="1"
+                placeholder="?" data-question="15">
+              <button class="validate-btn"
+                onclick="validateAnswer(15)">Validar</button>
+            </div>
+            <div class="result-message" id="result-15"></div>
+          </div>
+        </div>
+
+        <div class="final-section" id="finalSection">
+          <h2>🎉 ¡FELICITACIONES! 🎉</h2>
+          <div class="final-message">
+            <p style="font-size: 1.5em; margin-bottom: 20px;">
+              ¡Has completado el desafío con <span id="finalScore">185</span>
+              puntos!
+            </p>
+            <p style="font-size: 1.2em; color: #667eea; margin-bottom: 20px;">
+              🏆 CÓDIGO SECRETO DESBLOQUEADO 🏆
+            </p>
+            <p
+              style="font-size: 2em; font-family: 'Courier New', monospace; background: #f8f9fa; padding: 20px; border-radius: 10px; letter-spacing: 5px;">
+              <span id="secretCode">B2S2OO3N81RAR73</span>
+            </p>
+            <p style="margin-top: 20px; font-size: 1em; color: #666;">
+              Eres un verdadero Data Scientist! 🔥💪
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>💪 Desarrollado para Hackathon Pandas | Buena suerte, Data Scientist!
+          🔥</p>
+      </div>
+    </div>
+
+    <script>
+        let totalScore = 0;
+        let correctAnswers = 0;
+        let incorrectAttempts = 0;
+        const maxScore = 185;
+        const totalQuestions = 15;
+        let answeredQuestions = new Set();
+
+        function validateAnswer(questionNum) {
+            const questionBlock = document.querySelector(`[data-question="${questionNum}"]`);
+            const input = document.querySelector(`input[data-question="${questionNum}"]`);
+            const resultDiv = document.getElementById(`result-${questionNum}`);
+            const correctAnswer = questionBlock.getAttribute('data-answer').toUpperCase();
+            const userAnswer = input.value.toUpperCase().trim();
+            const points = parseInt(questionBlock.getAttribute('data-points'));
+
+            if (!userAnswer) {
+                resultDiv.className = 'result-message show incorrect';
+                resultDiv.innerHTML = '⚠️ Por favor ingresa una respuesta';
+                return;
+            }
+
+            if (answeredQuestions.has(questionNum)) {
+                resultDiv.className = 'result-message show incorrect';
+                resultDiv.innerHTML = '⚠️ Ya respondiste esta pregunta correctamente';
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                // Respuesta correcta
+                questionBlock.classList.remove('incorrect');
+                questionBlock.classList.add('correct');
+                resultDiv.className = 'result-message show correct fade-in';
+                resultDiv.innerHTML = `✅ ¡Correcto! +${points} puntos <span class="points-earned">🎯</span>`;
+                
+                totalScore += points;
+                correctAnswers++;
+                answeredQuestions.add(questionNum);
+                
+                input.disabled = true;
+                questionBlock.querySelector('.validate-btn').disabled = true;
+                
+                updateStats();
+                createConfetti();
+                
+                // Verificar si completó todo
+                if (correctAnswers === totalQuestions) {
+                    setTimeout(() => {
+                        unlockFinalSection();
+                    }, 1000);
+                }
+            } else {
+                // Respuesta incorrecta
+                questionBlock.classList.add('incorrect');
+                questionBlock.classList.remove('correct');
+                resultDiv.className = 'result-message show incorrect fade-in';
+                resultDiv.innerHTML = `❌ Incorrecto. Intenta de nuevo.`;
+                incorrectAttempts++;
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalScore').textContent = totalScore;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('incorrectCount').textContent = incorrectAttempts;
+            document.getElementById('remainingCount').textContent = totalQuestions - correctAnswers;
+            
+            const percentComplete = Math.round((totalScore / maxScore) * 100);
+            document.getElementById('percentComplete').textContent = percentComplete + '%';
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentComplete + '%';
+            progressBar.textContent = percentComplete + '%';
+        }
+
+        function unlockFinalSection() {
+            const finalSection = document.getElementById('finalSection');
+            finalSection.classList.add('unlocked');
+            document.getElementById('finalScore').textContent = totalScore;
+            
+            // Scroll to final section
+            finalSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Mega confetti
+            for(let i = 0; i < 150; i++) {
+                setTimeout(() => createConfetti(), i * 20);
+            }
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+            confetti.style.backgroundColor = ['#667eea', '#764ba2', '#ffc107', '#28a745', '#dc3545'][Math.floor(Math.random() * 5)];
+            confetti.style.left = Math.random() * window.innerWidth + 'px';
+            confetti.style.top = '-10px';
+            confetti.style.borderRadius = '50%';
+            confetti.style.pointerEvents = 'none';
+            confetti.style.zIndex = '9999';
+            document.body.appendChild(confetti);
+            
+            let pos = -10;
+            let drift = (Math.random() - 0.5) * 3;
+            const fall = setInterval(() => {
+                if (pos >= window.innerHeight) {
+                    clearInterval(fall);
+                    confetti.remove();
+                } else {
+                    pos += 5;
+                    confetti.style.top = pos + 'px';
+                    confetti.style.left = (parseFloat(confetti.style.left) + drift) + 'px';
+                }
+            }, 20);
+        }
+
+        // Enter key support
+        document.querySelectorAll('.answer-input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const questionNum = parseInt(this.getAttribute('data-question'));
+                    validateAnswer(questionNum);
+                }
+            });
+        });
+    </script>
+  </body>
+</html>
